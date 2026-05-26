@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad 2 - Formulario de Suscripción</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #0f3b2c;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .form-body {
+            padding: 32px;
+        }
+
+        .grupo {
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .grupo label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #0f3b2c;
+        }
+
+        .obligatorio {
+            color: #ef4444;
+            margin-left: 4px;
+        }
+
+        input[type="email"] {
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        input[type="email"]:focus {
+            outline: none;
+            border-color: #11998e;
+            box-shadow: 0 0 0 3px rgba(17,153,142,0.2);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .checkbox-group input {
+            width: 20px;
+            height: 20px;
+            margin-top: 3px;
+            accent-color: #11998e;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            font-weight: normal;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        .btn-enviar {
+            background: #0f3b2c;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-enviar:hover {
+            background: #1e5a44;
+            transform: translateY(-2px);
+        }
+
+        .btn-enviar:active {
+            transform: translateY(1px);
+        }
+
+        .mensaje {
+            margin-top: 24px;
+            padding: 14px;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .mensaje.exito {
+            display: block;
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .mensaje.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✉️ Suscripción</h1>
+            <p>Newsletter · Correo válido + Términos y condiciones</p>
+        </div>
+        <div class="form-body">
+            <div class="badge">⚠️ Todos los campos son obligatorios</div>
+            
+            <form id="formSuscripcion">
+                <div class="grupo">
+                    <label>Correo electrónico <span class="obligatorio">*</span></label>
+                    <input type="email" id="email" placeholder="tunombre@ejemplo.com" required>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="terminos" required>
+                    <label for="terminos">
+                        He leído y acepto los <strong>términos y condiciones</strong> y la política de privacidad. <span class="obligatorio">*</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-enviar">🔔 Suscribirme</button>
+            </form>
+
+            <div id="respuesta" class="mensaje"></div>
+        </div>
+        <footer>
+            ✅ Validación: formato de correo + aceptar términos
+        </footer>
+    </div>
+
+    <script>
+        const form = document.getElementById('formSuscripcion');
+        const respuesta = document.getElementById('respuesta');
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const terminos = document.getElementById('terminos').checked;
+
+            // Validar que el email no esté vacío
+            if (email === "") {
+                mostrarMensaje('📧 Debes ingresar un correo electrónico.', 'error');
+                return;
+            }
+
+            // Validar formato de email con regex
+            const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!regexEmail.test(email)) {
+                mostrarMensaje('⚠️ Formato de correo inválido. Ejemplo: nombre@dominio.com', 'error');
+                return;
+            }
+
+            // Validar checkbox de términos
+            if (!terminos) {
+                mostrarMensaje('📜 Debes aceptar los términos y condiciones para suscribirte.', 'error');
+                return;
+            }
+
+            // Éxito
+            mostrarMensaje(`🎉 ¡Suscripción exitosa! Hemos enviado un correo de bienvenida a ${email}.`, 'exito');
+            
+            // Opcional: resetear formulario después de éxito
+            // form.reset();
+        });
+
+        function mostrarMensaje(texto, tipo) {
+            respuesta.textContent = texto;
+            respuesta.className = 'mensaje ' + tipo;
+            
+            setTimeout(() => {
+                respuesta.className = 'mensaje';
+                respuesta.textContent = '';
+            }, 5000);
+        }
+
+        // Validación visual en tiempo real para email
+        const emailInput = document.getElementById('email');
+        emailInput.addEventListener('blur', function() {
+            const val = this.value.trim();
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (val !== "" && !regex.test(val)) {
+                this.style.borderColor = "#ef4444";
+            } else if (val !== "") {
+                this.style.borderColor = "#11998e";
+            } else {
+                this.style.borderColor = "#e2e8f0";
+            }
+        });
+        emailInput.addEventListener('input', function() {
+            this.style.borderColor = "#e2e8f0";
+        });
+    </script>
+</body>
+</html>
